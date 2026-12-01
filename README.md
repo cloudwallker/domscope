@@ -114,3 +114,5 @@ The CI configuration runs this command on Windows and Ubuntu with Python 3.12.
 DOMScope provides descriptive dataset auditing. Shared templates, incorrect labels or changes over time can all create mixed-label groups. The empirical conflict error describes the best fit to the current labeled samples for a classifier restricted to this exact DOM representation and one decision per group. It is not a generalization estimate, a bound for every detector, or a reproduced SpecularNet result.
 
 The project is informed by [SpecularNet](https://arxiv.org/abs/2603.01874), which uses domain names and HTML structure, and [PhreshPhish](https://arxiv.org/abs/2507.10854), which discusses leakage and realistic dataset evaluation. DOMScope defines its own normalization and does not claim to reproduce either paper's complete pipeline. See [METHOD.md](docs/METHOD.md) for rules and references.
+
+Pass `--fail-on-excluded` to `audit` to make excluded samples fail a CI check (exit 1). The report is written before the gate runs so exclusions can be investigated.

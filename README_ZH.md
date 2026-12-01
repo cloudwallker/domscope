@@ -114,3 +114,5 @@ CI 配置在 Windows、Ubuntu 上使用 Python 3.12 执行该命令。
 DOMScope 提供描述性数据审计。共享模板、标签错误或时间变化都可能产生混合标签组。经验冲突错误比例仅描述：在当前已标注样本上，只依赖这份规范 DOM、且对同组样本作相同判断的分类器，其经验最优拟合错误比例。它不是泛化误差、所有检测器的错误下界或 SpecularNet 的复现结果。
 
 项目受 [SpecularNet](https://arxiv.org/abs/2603.01874) 的域名与 HTML 结构建模，以及 [PhreshPhish](https://arxiv.org/abs/2507.10854) 对泄漏和现实评估的讨论启发。DOMScope 自行定义规范化规则，不声称复现两篇论文的完整处理流程。具体规则与参考资料见 [METHOD.md](docs/METHOD.md)。
+
+向 `audit` 传入 `--fail-on-excluded` 后，样本被排除时会以状态码 1 退出。完整报告会先写入，便于 CI 失败后排查。
