@@ -115,4 +115,14 @@ DOMScope provides descriptive dataset auditing. Shared templates, incorrect labe
 
 The project is informed by [SpecularNet](https://arxiv.org/abs/2603.01874), which uses domain names and HTML structure, and [PhreshPhish](https://arxiv.org/abs/2507.10854), which discusses leakage and realistic dataset evaluation. DOMScope defines its own normalization and does not claim to reproduce either paper's complete pipeline. See [METHOD.md](docs/METHOD.md) for rules and references.
 
+Profile the label distribution of a JSONL manifest by dataset split before opening any HTML. Report sample counts, class counts and unlabeled examples separately.
+
+```sh
+python domscope/split_profile.py examples/manifest.jsonl
+```
+
+Run `python -m domscope profile --manifest manifest.jsonl --by-source` to compare split sizes, labels and missing labels across data sources without opening any HTML. Omit `--by-source` to combine sources.
+
+`python -m domscope check-splits --manifest manifest.jsonl` returns 1 if multiple splits share a resolved HTML path, 0 if clear and 2 on invalid input. Only sample IDs and splits are listed. It does not read HTML or detect copies at different paths.
+
 Pass `--fail-on-excluded` to `audit` to make excluded samples fail a CI check (exit 1). The report is written before the gate runs so exclusions can be investigated.

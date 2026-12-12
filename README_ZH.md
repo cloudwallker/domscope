@@ -115,4 +115,14 @@ DOMScope 提供描述性数据审计。共享模板、标签错误或时间变�
 
 项目受 [SpecularNet](https://arxiv.org/abs/2603.01874) 的域名与 HTML 结构建模，以及 [PhreshPhish](https://arxiv.org/abs/2507.10854) 对泄漏和现实评估的讨论启发。DOMScope 自行定义规范化规则，不声称复现两篇论文的完整处理流程。具体规则与参考资料见 [METHOD.md](docs/METHOD.md)。
 
+读取 JSONL 清单直接检查各划分的样本数、标签分布和无标签数量，无需加载网页正文。
+
+```sh
+python domscope/split_profile.py examples/manifest.jsonl
+```
+
+运行 `python -m domscope profile --manifest manifest.jsonl --by-source` 可按来源对比分区样本数、标签分布和缺失标签，无需读取 HTML。去掉 `--by-source` 可合并统计。
+
+`python -m domscope check-splits --manifest manifest.jsonl` 在不同分区引用同一解析路径时返回 1，无冲突返回 0，输入错误返回 2。报告仅列分区和样本 ID，不读取 HTML，无法识别不同路径的文件副本。
+
 向 `audit` 传入 `--fail-on-excluded` 后，样本被排除时会以状态码 1 退出。完整报告会先写入，便于 CI 失败后排查。
