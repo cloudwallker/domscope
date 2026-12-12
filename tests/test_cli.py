@@ -113,3 +113,13 @@ def test_demo_matches_the_hand_calculated_acceptance_table(tmp_path):
     assert summary["cohorts"]["dom"]["representations"]["dom_hash"]["overlap"]["test_to_train"]["value"] == 0.5
     assert summary["cohorts"]["host"]["representations"]["dom_host_hash"]["overlap"]["test_to_train"]["value"] == 0.25
     assert summary["dom_conflicts"]["all"]["empirical_error"]["value"] == 0.125
+
+def test_exclusion_gate_writes_the_explanatory_report(tmp_path):
+    rows = [{"sample_id": name, "html_path": path, "split": "test", "source": "synthetic", "label": 0}
+            for name, path in [("good", "page.html"), ("absent", "missing.html")]]
+    manifest = make_manifest(tmp_path, rows)
+    out = tmp_path / "strict"
+    result = cli(manifest, out, "--fail-on-excluded")
+    assert result.returncode == 1, result.stderr
+    assert json.loads((out / "summary.json").read_text(encoding="utf-8"))["counts"]["excluded"] == 1
+    assert cli(manifest, tmp_path / "default").returncode == 0

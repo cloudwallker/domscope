@@ -28,6 +28,8 @@ def main(argv=None) -> int:
     audit.add_argument("--max-bytes", type=positive_int, default=2097152)
     audit.add_argument("--max-samples", type=positive_int, default=5000)
     audit.add_argument("--max-nodes", type=positive_int, default=50000)
+    audit.add_argument("--fail-on-excluded", action="store_true",
+                       help="Write the report and exit 1 when any sample was excluded.")
     profile = commands.add_parser("profile", help="Inspect label balance without reading HTML")
     profile.add_argument("--manifest", type=Path, required=True)
     profile.add_argument("--max-samples", type=positive_int, default=5000)
@@ -65,7 +67,7 @@ def main(argv=None) -> int:
     counts = result.summary["counts"]
     print(f"DOMScope: {counts['valid']} valid / {counts['input']} input; {counts['excluded']} excluded.")
     print(f"Report written. Data kind: {result.summary['data_kind']}. Open summary.json in the viewer.")
-    return 0
+    return int(args.fail_on_excluded and counts['excluded'] > 0)
 
 
 if __name__ == "__main__":
