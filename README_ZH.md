@@ -120,3 +120,5 @@ DOMScope 提供描述性数据审计。共享模板、标签错误或时间变�
 ```sh
 python domscope/split_profile.py examples/manifest.jsonl
 ```
+
+运行 `python -m domscope profile --manifest manifest.jsonl --by-source` 可按来源对比分区样本数、标签分布和缺失标签，无需读取 HTML。去掉 `--by-source` 可合并统计。

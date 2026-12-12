@@ -120,3 +120,5 @@ Profile the label distribution of a JSONL manifest by dataset split before openi
 ```sh
 python domscope/split_profile.py examples/manifest.jsonl
 ```
+
+Run `python -m domscope profile --manifest manifest.jsonl --by-source` to compare split sizes, labels and missing labels across data sources without opening any HTML. Omit `--by-source` to combine sources.

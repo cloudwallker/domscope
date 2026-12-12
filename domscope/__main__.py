@@ -1,11 +1,13 @@
 """Command-line interface: python -m domscope audit ..."""
 import argparse
+import json
 from pathlib import Path
 import sys
 
 from . import __version__
 from .audit import AuditError, audit_manifest
-from .manifest import ManifestError
+from .manifest import ManifestError, load_manifest
+from .split_profile import summarize
 from .report import ReportError, write_report
 
 
@@ -26,8 +28,23 @@ def main(argv=None) -> int:
     audit.add_argument("--max-bytes", type=positive_int, default=2097152)
     audit.add_argument("--max-samples", type=positive_int, default=5000)
     audit.add_argument("--max-nodes", type=positive_int, default=50000)
+    profile = commands.add_parser("profile", help="Inspect label balance without reading HTML")
+    profile.add_argument("--manifest", type=Path, required=True)
+    profile.add_argument("--max-samples", type=positive_int, default=5000)
+    profile.add_argument("--by-source", action="store_true", help="Group splits by data source")
     args = parser.parse_args(argv)
     try:
+        if args.command == "profile":
+            samples = load_manifest(args.manifest, max_samples=args.max_samples)
+            if args.by_source:
+                groups = {}
+                for sample in samples:
+                    groups.setdefault(sample.source, []).append(sample)
+                profile_data = {source: summarize(group) for source, group in sorted(groups.items())}
+            else:
+                profile_data = summarize(samples)
+            print(json.dumps(profile_data, indent=2))
+            return 0
         result = audit_manifest(args.manifest, max_bytes=args.max_bytes,
                                 max_samples=args.max_samples, max_nodes=args.max_nodes)
         write_report(result, args.out)
