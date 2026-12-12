@@ -122,3 +122,5 @@ python domscope/split_profile.py examples/manifest.jsonl
 ```
 
 运行 `python -m domscope profile --manifest manifest.jsonl --by-source` 可按来源对比分区样本数、标签分布和缺失标签，无需读取 HTML。去掉 `--by-source` 可合并统计。
+
+`python -m domscope check-splits --manifest manifest.jsonl` 在不同分区引用同一解析路径时返回 1，无冲突返回 0，输入错误返回 2。报告仅列分区和样本 ID，不读取 HTML，无法识别不同路径的文件副本。

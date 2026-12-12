@@ -24,6 +24,30 @@ def test_profile_uses_manifest_contract_without_opening_pages(tmp_path):
         assert failed.returncode == 2 and not failed.stdout
 
 
+def test_split_check_uses_resolved_paths_without_disclosing_them(tmp_path, capsys):
+    from domscope.__main__ import main
+
+    path = tmp_path / "split.jsonl"
+    rows = [
+        {"sample_id": key, "html_path": html, "source": key, "split": split}
+        for key, split, html in [
+            ("b", "train", "private.html"), ("a", "train", "./private.html"),
+            ("c", "test", "other.html"), ("d", "val", "docs/../private.html"),
+        ]
+    ]
+    command = ["check-splits", "--manifest", str(path)]
+    path.write_text("\n".join(map(json.dumps, rows[:-1])), encoding="utf-8")
+    assert main(command) == 0
+    assert json.loads(capsys.readouterr().out)["shared_paths"] == 0
+    path.write_text("\n".join(map(json.dumps, reversed(rows))), encoding="utf-8")
+    assert main(command) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "shared_paths": 1, "groups": [{"train": ["a", "b"], "val": ["d"]}],
+    }
+    assert main(command + ["--max-samples", "3"]) == 2
+    assert not capsys.readouterr().out
+
+
 def test_source_balance_uses_manifest_limits_and_keeps_missing_labels(tmp_path, capsys):
     from domscope.__main__ import main
 

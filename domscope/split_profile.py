@@ -9,6 +9,19 @@ else:
     from manifest import load_manifest
 
 
+def cross_split_paths(samples):
+    """Return only IDs for resolved paths reused across multiple splits."""
+    paths = {}
+    for sample in samples:
+        groups = paths.setdefault(sample.path, {})
+        groups.setdefault(sample.split, []).append(sample.sample_id)
+    conflicts = [
+        {split: sorted(ids) for split, ids in sorted(groups.items())}
+        for groups in paths.values() if len(groups) > 1
+    ]
+    return sorted(conflicts, key=lambda group: min(ids[0] for ids in group.values()))
+
+
 def summarize(samples):
     splits = {}
     for sample in samples:

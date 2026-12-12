@@ -7,7 +7,7 @@ import sys
 from . import __version__
 from .audit import AuditError, audit_manifest
 from .manifest import ManifestError, load_manifest
-from .split_profile import summarize
+from .split_profile import cross_split_paths, summarize
 from .report import ReportError, write_report
 
 
@@ -32,8 +32,16 @@ def main(argv=None) -> int:
     profile.add_argument("--manifest", type=Path, required=True)
     profile.add_argument("--max-samples", type=positive_int, default=5000)
     profile.add_argument("--by-source", action="store_true", help="Group splits by data source")
+    check = commands.add_parser("check-splits", help="Find HTML paths shared by multiple splits")
+    check.add_argument("--manifest", type=Path, required=True)
+    check.add_argument("--max-samples", type=positive_int, default=5000)
     args = parser.parse_args(argv)
     try:
+        if args.command == "check-splits":
+            samples = load_manifest(args.manifest, max_samples=args.max_samples)
+            conflicts = cross_split_paths(samples)
+            print(json.dumps({"shared_paths": len(conflicts), "groups": conflicts}, indent=2))
+            return 1 if conflicts else 0
         if args.command == "profile":
             samples = load_manifest(args.manifest, max_samples=args.max_samples)
             if args.by_source:
