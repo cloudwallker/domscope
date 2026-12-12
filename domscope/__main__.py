@@ -37,12 +37,15 @@ def main(argv=None) -> int:
     check = commands.add_parser("check-splits", help="Find HTML paths shared by multiple splits")
     check.add_argument("--manifest", type=Path, required=True)
     check.add_argument("--max-samples", type=positive_int, default=5000)
+    check.add_argument("--by-hostname", action="store_true",
+                       help="Compare declared hostnames instead of paths, skipping blank names")
     args = parser.parse_args(argv)
     try:
         if args.command == "check-splits":
             samples = load_manifest(args.manifest, max_samples=args.max_samples)
-            conflicts = cross_split_paths(samples)
-            print(json.dumps({"shared_paths": len(conflicts), "groups": conflicts}, indent=2))
+            conflicts = cross_split_paths(samples, by_hostname=args.by_hostname)
+            count = "shared_hostnames" if args.by_hostname else "shared_paths"
+            print(json.dumps({count: len(conflicts), "groups": conflicts}, indent=2))
             return 1 if conflicts else 0
         if args.command == "profile":
             samples = load_manifest(args.manifest, max_samples=args.max_samples)

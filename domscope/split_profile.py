@@ -9,15 +9,26 @@ else:
     from manifest import load_manifest
 
 
-def cross_split_paths(samples):
-    """Return only IDs for resolved paths reused across multiple splits."""
-    paths = {}
+def cross_split_paths(samples, *, by_hostname=False):
+    """Return only IDs. Allocate split groups only after observing a repeated key."""
+    first = {}
+    repeated = {}
     for sample in samples:
-        groups = paths.setdefault(sample.path, {})
-        groups.setdefault(sample.split, []).append(sample.sample_id)
+        key = sample.path
+        if by_hostname:
+            key = (sample.hostname or "").strip().rstrip(".").casefold()
+            if not key:
+                continue
+        if key not in first:
+            first[key] = sample
+            continue
+        if key not in repeated:
+            original = first[key]
+            repeated[key] = {original.split: [original.sample_id]}
+        repeated[key].setdefault(sample.split, []).append(sample.sample_id)
     conflicts = [
         {split: sorted(ids) for split, ids in sorted(groups.items())}
-        for groups in paths.values() if len(groups) > 1
+        for groups in repeated.values() if len(groups) > 1
     ]
     return sorted(conflicts, key=lambda group: min(ids[0] for ids in group.values()))
 

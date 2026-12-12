@@ -126,3 +126,5 @@ Run `python -m domscope profile --manifest manifest.jsonl --by-source` to compar
 `python -m domscope check-splits --manifest manifest.jsonl` returns 1 if multiple splits share a resolved HTML path, 0 if clear and 2 on invalid input. Only sample IDs and splits are listed. It does not read HTML or detect copies at different paths.
 
 Pass `--fail-on-excluded` to `audit` to make excluded samples fail a CI check (exit 1). The report is written before the gate runs so exclusions can be investigated.
+
+Add `--by-hostname` to `check-splits` to find declared hosts reused across dataset splits even when file paths differ. It ignores case, trailing dots and blank names. Subdomains stay distinct. Output contains IDs and splits only.

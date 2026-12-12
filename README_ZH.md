@@ -126,3 +126,5 @@ python domscope/split_profile.py examples/manifest.jsonl
 `python -m domscope check-splits --manifest manifest.jsonl` 在不同分区引用同一解析路径时返回 1，无冲突返回 0，输入错误返回 2。报告仅列分区和样本 ID，不读取 HTML，无法识别不同路径的文件副本。
 
 向 `audit` 传入 `--fail-on-excluded` 后，样本被排除时会以状态码 1 退出。完整报告会先写入，便于 CI 失败后排查。
+
+为 `check-splits` 添加 `--by-hostname`，可按清单里的主机名检查不同路径的跨集合重用。忽略大小写和末尾的点，跳过空值，子域名单独计算。报告仅列样本 ID 和所属集合。

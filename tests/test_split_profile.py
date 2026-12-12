@@ -71,3 +71,24 @@ def test_source_balance_uses_manifest_limits_and_keeps_missing_labels(tmp_path, 
     assert json.loads(capsys.readouterr().out)["train"]["samples"] == 2
     assert main(command + ["--max-samples", "2"]) == 2
     assert not capsys.readouterr().out
+
+def test_shared_hostnames_ignore_case_and_missing_names(tmp_path, capsys):
+    from domscope.__main__ import main
+
+    path = tmp_path / "hosts.jsonl"
+    rows = [
+        {"sample_id": str(i), "html_path": f"{i}.html", "source": "fixture",
+         "split": split, "hostname": host}
+        for i, (split, host) in enumerate([
+            ("train", "DEMO.example."), ("test", " demo.example "),
+            ("val", None), ("train", ""), ("test", "api.demo.example"),
+        ])
+    ]
+    path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    command = ["check-splits", "--manifest", str(path)]
+    assert main(command) == 0
+    capsys.readouterr()
+    assert main(command + ["--by-hostname"]) == 1
+    assert json.loads(capsys.readouterr().out) == {
+        "shared_hostnames": 1, "groups": [{"train": ["0"], "test": ["1"]}],
+    }
