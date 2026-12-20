@@ -128,3 +128,7 @@ python domscope/split_profile.py examples/manifest.jsonl
 向 `audit` 传入 `--fail-on-excluded` 后，样本被排除时会以状态码 1 退出。完整报告会先写入，便于 CI 失败后排查。
 
 为 `check-splits` 添加 `--by-hostname`，可按清单里的主机名检查不同路径的跨集合重用。忽略大小写和末尾的点，跳过空值，子域名单独计算。报告仅列样本 ID 和所属集合。
+
+## 查找各划分缺少的标签
+
+使用 `python -m domscope profile --manifest samples.jsonl --label-gaps` 查看每个划分缺少、在其他划分出现的标签。无标签样本单独计数。加 `--by-source` 可限定为同一来源内部比较，无需打开 HTML 文件。

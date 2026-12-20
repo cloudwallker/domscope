@@ -128,3 +128,7 @@ Run `python -m domscope profile --manifest manifest.jsonl --by-source` to compar
 Pass `--fail-on-excluded` to `audit` to make excluded samples fail a CI check (exit 1). The report is written before the gate runs so exclusions can be investigated.
 
 Add `--by-hostname` to `check-splits` to find declared hosts reused across dataset splits even when file paths differ. It ignores case, trailing dots and blank names. Subdomains stay distinct. Output contains IDs and splits only.
+
+## Spot missing labels
+
+Use `python -m domscope profile --manifest samples.jsonl --label-gaps` to list labels present in other splits but absent from each split. Unlabeled samples are counted separately. Add `--by-source` to compare only splits within the same source, without opening HTML files.

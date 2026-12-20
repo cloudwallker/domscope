@@ -34,6 +34,8 @@ def main(argv=None) -> int:
     profile.add_argument("--manifest", type=Path, required=True)
     profile.add_argument("--max-samples", type=positive_int, default=5000)
     profile.add_argument("--by-source", action="store_true", help="Group splits by data source")
+    profile.add_argument("--label-gaps", action="store_true",
+                         help="List labels observed elsewhere but absent in each split")
     check = commands.add_parser("check-splits", help="Find HTML paths shared by multiple splits")
     check.add_argument("--manifest", type=Path, required=True)
     check.add_argument("--max-samples", type=positive_int, default=5000)
@@ -49,13 +51,21 @@ def main(argv=None) -> int:
             return 1 if conflicts else 0
         if args.command == "profile":
             samples = load_manifest(args.manifest, max_samples=args.max_samples)
+            def profile_group(group):
+                result = summarize(group)
+                if args.label_gaps:
+                    labels = {key for row in result.values() for key in row["labels"]}
+                    for row in result.values():
+                        row["missing_labels"] = sorted(labels.difference(row["labels"]))
+                return result
+
             if args.by_source:
                 groups = {}
                 for sample in samples:
                     groups.setdefault(sample.source, []).append(sample)
-                profile_data = {source: summarize(group) for source, group in sorted(groups.items())}
+                profile_data = {source: profile_group(group) for source, group in sorted(groups.items())}
             else:
-                profile_data = summarize(samples)
+                profile_data = profile_group(samples)
             print(json.dumps(profile_data, indent=2))
             return 0
         result = audit_manifest(args.manifest, max_bytes=args.max_bytes,

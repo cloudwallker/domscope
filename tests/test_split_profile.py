@@ -92,3 +92,27 @@ def test_shared_hostnames_ignore_case_and_missing_names(tmp_path, capsys):
     assert json.loads(capsys.readouterr().out) == {
         "shared_hostnames": 1, "groups": [{"train": ["0"], "test": ["1"]}],
     }
+
+
+def test_label_gaps_respect_source_and_ignore_unknown_labels(tmp_path, capsys):
+    from domscope.__main__ import main
+
+    path = tmp_path / "split.jsonl"
+    rows = [
+        {"sample_id": str(i), "html_path": "absent.html", "source": source,
+         "split": split, "label": label}
+        for i, (source, split, label) in enumerate([
+            ("a", "train", 0), ("a", "test", None), ("b", "test", 1),
+        ])
+    ]
+    path.write_text("\n".join(map(json.dumps, rows)), encoding="utf-8")
+    args = ["profile", "--manifest", str(path), "--label-gaps"]
+    assert main(args) == 0
+    combined = json.loads(capsys.readouterr().out)
+    assert combined["train"]["missing_labels"] == ["1"]
+    assert combined["test"]["missing_labels"] == ["0"]
+    assert main(args + ["--by-source"]) == 0
+    grouped = json.loads(capsys.readouterr().out)
+    assert grouped["a"]["test"]["missing_labels"] == ["0"]
+    assert grouped["a"]["train"]["missing_labels"] == []
+    assert grouped["b"]["test"]["missing_labels"] == []
